@@ -54,7 +54,11 @@ from shapely.ops import linemerge
 
 from clay_vs_precip import island_files, resample_to_ref
 
-PROJECT_DIR = '/Users/jackgao/Summer Work 2026/Project-/'
+# Derived from this file's own location rather than hardcoded, since the
+# project folder has been renamed before (it used to be "Summer Work 2026",
+# with spaces) and a stale hardcoded path here silently no-ops every path
+# built from it -- same caveat as recreation.py's PROJECT_DIR.
+PROJECT_DIR = os.path.dirname(os.path.abspath(__file__)) + '/'
 OUTPUT_DIR = PROJECT_DIR + 'watershed_outputs/'
 STREAMS_THRESHOLD = 5000  # contributing cells; raised from 500 so only major channels count as streams
 COMBINED_CRS = 'ESRI:102007'

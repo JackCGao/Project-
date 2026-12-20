@@ -6,12 +6,18 @@ import geopandas as gpd
 from rasterio.features import rasterize as rio_rasterize, shapes
 from shapely.geometry import Point, shape
 
+# Derived from this file's own location rather than hardcoded, since the
+# project folder has been renamed before (it used to be "Summer Work 2026",
+# with spaces) and a stale hardcoded path here silently no-ops every path
+# built from it -- same caveat as recreation.py's PROJECT_DIR.
+project_dir = os.path.dirname(os.path.abspath(__file__)) + '/'
+base_dir = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+
 wbe = wbw.WbEnvironment()
 wbe.verbose = True
-wbe.working_directory = '/Users/jackgao/Summer Work 2026/Project-/'
+wbe.working_directory = project_dir
 
 # --- Inputs ---
-project_dir = wbe.working_directory
 dem_path    = project_dir + 'Lanai_DEM_masked.tif'
 outlet_path = project_dir + 'outlet_point.shp'
 streams_threshold = 500
@@ -63,8 +69,7 @@ _net_accum_path = project_dir + 'lanai_precip_net_accum.tif'
 if os.path.exists(_net_accum_path):
     print(f"Using existing {_net_accum_path}")
 else:
-    _recharge_base = ('/Users/jackgao/Library/CloudStorage/Dropbox-Jackgaoc/Jack Gao/'
-                      'Jack, Ze-Wen summer project files/Groundwater Recharge Files')
+    _recharge_base = f'{base_dir}/Jack, Ze-Wen summer project files/Groundwater Recharge Files'
     lanai_wb_shp = (f'{_recharge_base}/Lanai Water Budget Components 2020/'
                     'Lanai_water_budget_components_subarea_inches.shp')
 
@@ -85,9 +90,10 @@ else:
         return rio_rasterize(_shapes, out_shape=(height, width),
                              transform=transform, fill=0.0, dtype=np.float64)
 
-    # S1_RF in mm/yr (×0.001 → m/yr); S1_Tot_rc in in/yr (×0.0254 → m/yr); both ×cell_area → m³/yr
+    # S1_Tot_Prc and S1_Tot_rc are both in in/yr (per the "_inches" shapefile
+    # name and value ranges ~15-40in), ×0.0254 → m/yr; both ×cell_area → m³/yr
     _cell_m2      = abs(_ref_transform.a) * abs(_ref_transform.e)
-    _precip_arr   = _rasterize_field(_wb_gdf, 'S1_RF',     _ref_h, _ref_w, _ref_transform) * 0.001  * _cell_m2
+    _precip_arr   = _rasterize_field(_wb_gdf, 'S1_Tot_Prc', _ref_h, _ref_w, _ref_transform) * 0.0254 * _cell_m2
     _recharge_arr = _rasterize_field(_wb_gdf, 'S1_Tot_rc', _ref_h, _ref_w, _ref_transform) * 0.0254 * _cell_m2
 
     # Write temp rasters so WBW can read them

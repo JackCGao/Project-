@@ -546,9 +546,9 @@ def representative_age(raster, return_tags=False):
     return age_arr, tag_arr
 
 
-def sample_raster_at_points(path, xs, ys, crs=None):
-    """Sample a single-band raster at arbitrary point coordinates, returning
-    NaN for points outside the raster's extent or on a nodata pixel.
+def sample_raster_at_points(path, xs, ys, crs=None, band=1):
+    """Sample a raster at arbitrary point coordinates, returning NaN for
+    points outside the raster's extent or on a nodata pixel.
 
     Parameters
     ----------
@@ -560,6 +560,12 @@ def sample_raster_at_points(path, xs, ys, crs=None):
     crs : CRS, optional
         CRS of `xs`, `ys`. If it differs from the raster's CRS, points are
         reprojected before sampling.
+    band : int, optional
+        1-indexed band to read (default 1, i.e. the original single-band
+        behavior). Added for multi-band rasters such as "Hawaiian Islands
+        Environmental Variables 30m.tif" (band 3 = MAP, band 4 = MAT) --
+        every existing call site keeps working unchanged since it defaults
+        to band 1.
 
     Returns
     -------
@@ -578,7 +584,7 @@ def sample_raster_at_points(path, xs, ys, crs=None):
         cols = np.asarray(cols)
         in_bounds = (rows >= 0) & (rows < src.height) & (cols >= 0) & (cols < src.width)
 
-        data = src.read(1)
+        data = src.read(band)
         values = np.full(len(xs_use), np.nan)
         values[in_bounds] = data[rows[in_bounds], cols[in_bounds]]
 
